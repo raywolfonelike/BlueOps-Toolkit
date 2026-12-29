@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{TITLE}}</title>
+{{WM_COMMENT}}
+<style>
+:root{--ink:#172033;--muted:#5b6475;--line:#dfe3ea;--paper:#ffffff;--wash:#f4f6f9;--brand:#1f4e79;
+--crit:#b3261e;--high:#d9622b;--med:#b7860b;--low:#2f6fb0;--info:#6b7280;--ok:#2e7d4f}
+*{box-sizing:border-box}html{background:var(--wash)}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif;color:var(--ink);font-size:14px;line-height:1.55}
+code,pre,.mono{font-family:Consolas,"JetBrains Mono","Courier New",monospace;font-size:12.5px}
+a{color:var(--brand)}
+.wrap{display:flex;min-height:100vh}
+nav{width:232px;flex-shrink:0;background:var(--ink);color:#c9d1de;position:sticky;top:0;height:100vh;overflow:auto;padding:20px 0}
+nav .brand{padding:0 20px 16px;border-bottom:1px solid #2a3550;margin-bottom:8px}
+nav .brand b{display:block;color:#fff;font-size:16px;letter-spacing:.5px}
+nav .brand span{font-size:12px;color:#8994a8}
+nav a{display:block;padding:7px 20px;color:#c9d1de;text-decoration:none;font-size:13px}
+nav a:hover{background:#243049;color:#fff}
+main{flex:1;min-width:0;padding:28px 36px 60px;max-width:1280px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:3px solid var(--brand);padding-bottom:14px;margin-bottom:24px}
+header.top h1{margin:0;font-size:24px}
+header.top .meta{color:var(--muted);font-size:12.5px;text-align:right}
+section{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px 22px;margin-bottom:20px}
+section>h2{margin:0 0 14px;font-size:17px;display:flex;align-items:center;gap:10px}
+section>h2 .no{background:var(--brand);color:#fff;border-radius:4px;padding:1px 8px;font-size:13px}
+h3{font-size:15px;margin:18px 0 8px}
+.verdict{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}
+.verdict .level{min-width:180px;border-radius:6px;padding:16px;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.verdict .level b{font-size:26px}
+.verdict .txt{flex:1;min-width:260px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.card{flex:1;min-width:110px;border:1px solid var(--line);border-top:4px solid var(--info);border-radius:6px;padding:10px 14px}
+.card b{display:block;font-size:24px}.card span{color:var(--muted);font-size:12.5px}
+.bg-crit{background:var(--crit)}.bg-high{background:var(--high)}.bg-med{background:var(--med)}.bg-low{background:var(--low)}.bg-info{background:var(--info)}.bg-ok{background:var(--ok)}
+.bt-crit{border-top-color:var(--crit)}.bt-high{border-top-color:var(--high)}.bt-med{border-top-color:var(--med)}.bt-low{border-top-color:var(--low)}
+.sev{display:inline-block;border-radius:3px;padding:0 7px;font-size:12px;color:#fff;white-space:nowrap;line-height:20px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--wash);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--wash);font-weight:600;white-space:nowrap}
+td.k{color:var(--muted);width:160px}
+tr.fail td{background:#fdf3f2}
+details{border:1px solid var(--line);border-radius:5px;margin:6px 0;background:var(--paper)}
+details>summary{cursor:pointer;padding:8px 12px;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details[open]>summary{border-bottom:1px solid var(--line);background:var(--wash)}
+details .body{padding:10px 14px}
+pre{background:#0f1626;color:#d6deeb;padding:10px 12px;border-radius:5px;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-all;margin:6px 0}
+.timeline{border-left:2px solid var(--line);margin-left:8px;padding-left:20px}
+.tl{position:relative;margin-bottom:14px}
+.tl::before{content:"";position:absolute;left:-27px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:3px solid var(--brand)}
+.tl.crit::before{border-color:var(--crit)}.tl.high::before{border-color:var(--high)}.tl.med::before{border-color:var(--med)}
+.tl .t{font-weight:600}.tl .ph{color:var(--brand);font-size:12.5px;margin-left:6px}
+.tl .ev{color:var(--muted);font-size:12.5px}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.toolbar input{flex:1;min-width:200px;padding:7px 10px;border:1px solid var(--line);border-radius:5px;font:inherit}
+.toolbar button{padding:6px 12px;border:1px solid var(--line);background:var(--paper);border-radius:5px;cursor:pointer;font:inherit}
+.toolbar button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+ol.todo li{margin-bottom:6px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
+@media (max-width:900px){nav{display:none}main{padding:16px}}
+@media print{nav,.toolbar{display:none}main{max-width:none;padding:0}section{break-inside:avoid-page;border:none}details{border:none}details:not([open])>.body{display:block}}
+</style>
+</head>
+<body data-bo="{{WM_ATTR}}">
+<div class="wrap">
+<nav aria-label="报告目录">
+  <div class="brand"><b>BlueOps-Toolkit</b><span>应急排查报告</span></div>
+  {{NAV}}
+</nav>
+<main>
+<header class="top">
+  <div><h1>{{TITLE}}</h1><div class="muted small">{{SUBTITLE}}</div></div>
+  <div class="meta">{{META}}</div>
+</header>
+{{BODY}}
+<footer>BlueOps-Toolkit v{{VERSION}} · 内部资料 严禁外传 · 生成于 {{GENERATED}}{{WM_ZW}}</footer>
+</main>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('flist');if(!box)return;
+  var q=document.getElementById('fq'),btns=document.querySelectorAll('[data-sev]'),cur='all';
+  function apply(){var v=(q.value||'').toLowerCase();
+    box.querySelectorAll('details').forEach(function(d){
+      var okS=cur==='all'||d.getAttribute('data-s')===cur;
+      var okQ=!v||d.textContent.toLowerCase().indexOf(v)>-1;
+      d.style.display=okS&&okQ?'':'none';});}
+  q.addEventListener('input',apply);
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    btns.forEach(function(x){x.classList.remove('on')});b.classList.add('on');cur=b.getAttribute('data-sev');apply();});});
+  document.getElementById('fexp').addEventListener('click',function(){
+    var open=this.getAttribute('data-open')!=='1';this.setAttribute('data-open',open?'1':'0');
+    box.querySelectorAll('details').forEach(function(d){if(d.style.display!=='none')d.open=open;});});
+})();
+</script>
+</body>
+</html>

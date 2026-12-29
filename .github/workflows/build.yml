@@ -1,0 +1,83 @@
+name: build-binaries
+# 手动运行 (Actions -> build-binaries -> Run workflow, 填写领用人): 产出 Artifacts
+# 推送 v* tag (git tag v1.1.0 && git push origin v1.1.0): 自动构建并创建 Release
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: "领用人 (写入水印)"
+        default: "internal"
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  OWNER: ${{ github.event.inputs.owner || 'release' }}
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: build
+        shell: cmd
+        run: build\build_windows.bat "%OWNER%" --nopause
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlueOps-Toolkit-windows-x64
+          path: dist/BlueOps-Toolkit.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-ledger-windows
+          path: build/build_ledger.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log-windows
+          path: build/build_windows.log
+          if-no-files-found: ignore
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: bash build/build_linux.sh "$OWNER"
+      - name: verify glibc baseline
+        run: |
+          file dist/BlueOps-Toolkit
+          objdump -T dist/BlueOps-Toolkit | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlueOps-Toolkit-linux-x64
+          path: dist/BlueOps-Toolkit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-ledger-linux
+          path: build/build_ledger.jsonl
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: collect
+        run: |
+          V="${GITHUB_REF_NAME}"
+          mkdir out
+          cp art/BlueOps-Toolkit-windows-x64/BlueOps-Toolkit.exe "out/BlueOps-Toolkit-${V}-windows-x64.exe"
+          cp art/BlueOps-Toolkit-linux-x64/BlueOps-Toolkit "out/BlueOps-Toolkit-${V}-linux-x64"
+          chmod +x "out/BlueOps-Toolkit-${V}-linux-x64"
+          cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

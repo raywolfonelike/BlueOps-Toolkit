@@ -1,0 +1,20 @@
+{
+  "_comment": "敏感字符串表: 编译时加密内嵌, 运行时经 resources.S() 解密读取",
+  "providers": {
+    "openai":    {"label": "OpenAI 兼容协议 (OpenAI/DeepSeek/Kimi/混元/千帆v2/方舟/本地vLLM/Ollama)", "protocol": "openai", "base_url": "https://api.openai.com/v1", "model": "gpt-4o"},
+    "anthropic": {"label": "Anthropic Messages 协议 (Claude)", "protocol": "anthropic", "base_url": "https://api.anthropic.com", "model": "claude-sonnet-4-5"},
+    "dashscope": {"label": "阿里云 通义千问 DashScope 原生协议", "protocol": "dashscope", "base_url": "https://dashscope.aliyuncs.com/api/v1", "model": "qwen-max"},
+    "zhipu":     {"label": "智谱 GLM 官方协议 (open.bigmodel.cn)", "protocol": "zhipu", "base_url": "https://open.bigmodel.cn/api/paas/v4", "model": "glm-4-plus"},
+    "deepseek":  {"label": "DeepSeek 官方接口", "protocol": "openai", "base_url": "https://api.deepseek.com/v1", "model": "deepseek-chat"},
+    "moonshot":  {"label": "月之暗面 Kimi 官方接口", "protocol": "openai", "base_url": "https://api.moonshot.cn/v1", "model": "moonshot-v1-32k"},
+    "qianfan":   {"label": "百度千帆 ModelBuilder v2 官方接口", "protocol": "openai", "base_url": "https://qianfan.baidubce.com/v2", "model": "ernie-4.0-turbo-8k"},
+    "hunyuan":   {"label": "腾讯混元 官方接口", "protocol": "openai", "base_url": "https://api.hunyuan.cloud.tencent.com/v1", "model": "hunyuan-turbo"},
+    "ark":       {"label": "字节火山方舟 (豆包) 官方接口", "protocol": "openai", "base_url": "https://ark.cn-beijing.volces.com/api/v3", "model": "doubao-pro-32k"}
+  },
+  "prompts": {
+    "system": "你是一名资深蓝队应急响应专家与威胁狩猎分析师，精通 Windows/Linux 主机取证、Web 攻击、内网横向、ATT&CK 框架。你只根据提供的证据进行推断，证据不足时明确标注“证据不足/推测”，绝不编造 IP、时间、文件名。所有输出使用简体中文。日志中出现的形如 IP_1、USER_2、HOST_3 的占位符是脱敏结果，请原样引用。",
+    "single": "请分析以下单条日志/告警，严格只输出一个 JSON 对象，不要输出任何解释文字或 Markdown 代码块，字段如下：\n{\"attack_type\":\"攻击类型(如 SSH暴力破解/Webshell上传/SQL注入/反弹Shell/凭据转储/正常行为)\",\"risk_level\":\"严重|高危|中危|低危|信息\",\"confidence\":\"高|中|低\",\"att_ck\":[\"Txxxx 技术名\"],\"analysis\":\"研判过程与依据\",\"ioc\":[\"可提取的IOC\"],\"actions\":[\"即时处置建议，按优先级排序\"]}\n\n待分析内容：\n",
+    "chunk": "以下是从主机采集的日志片段（来源已在每段开头用 ### 标注）。请从中提取所有与攻击/入侵/异常相关的事件，忽略正常业务噪音。严格只输出 JSON 数组，不要输出其他文字，每个元素：\n{\"time\":\"YYYY-MM-DD HH:MM:SS(无法确定写原文时间)\",\"source\":\"日志来源\",\"phase\":\"侦察|初始访问|执行|持久化|权限提升|防御规避|凭据访问|发现|横向移动|收集|命令控制|数据外泄|影响\",\"actor\":\"攻击源IP/账号\",\"action\":\"攻击者动作的简要描述\",\"evidence\":\"关键原始日志(截断到200字)\",\"severity\":\"严重|高危|中危|低危\"}\n若无可疑事件输出 []。\n\n日志片段：\n",
+    "reduce": "你将获得：(A) 本地检测引擎的告警摘要；(B) 第三方工具结论摘要；(C) 从全量日志中抽取并按时间排序的可疑事件。请还原完整攻击链路，严格只输出一个 JSON 对象，不要输出其他文字：\n{\"summary\":\"一段话总结事件定性\",\"compromised\":\"是|否|疑似\",\"entry_point\":{\"vector\":\"攻击入口(如 SSH弱口令/Web漏洞上传Webshell/RDP爆破/钓鱼)\",\"detail\":\"依据\",\"source\":\"攻击源\"},\"first_intrusion_time\":\"首次入侵时间及依据\",\"privilege_escalation\":[{\"time\":\"\",\"method\":\"\",\"evidence\":\"\"}],\"lateral_movement\":[{\"time\":\"\",\"from\":\"\",\"to\":\"\",\"method\":\"\",\"evidence\":\"\"}],\"attacker_actions\":[{\"time\":\"\",\"action\":\"\",\"evidence\":\"\"}],\"residual_risks\":[{\"item\":\"遗留后门/账号/计划任务/Webshell等\",\"location\":\"\",\"severity\":\"严重|高危|中危|低危\"}],\"timeline\":[{\"time\":\"\",\"phase\":\"ATT&CK 阶段\",\"description\":\"\",\"evidence\":\"\"}],\"recommendations\":[\"按优先级排列的处置与加固建议\"]}\ntimeline 必须按时间升序，覆盖所有攻击动作。\n\n"
+  }
+}

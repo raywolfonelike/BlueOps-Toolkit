@@ -1,0 +1,43 @@
+# 构建产物与中间文件
+dist/
+build/BlueOps-Toolkit/
+build/*.log
+*.spec
+blueops/_embedded.py
+*.build/
+*.dist/
+*.onefile-build/
+
+# 构建台账: BUILD_ID <-> 领用人, 禁止入库
+build/build_ledger.jsonl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 运行输出 / 客户数据
+output/
+BlueOps_Output/
+*_session.json
+session.json
+BlueOps_Report_*.html
+batch_result.json
+*.pcap
+
+# 本地 AI 配置与对话 (正常位于用户目录, 防止误拷入)
+ai.dat
+chats/
+
+# 第三方工具二进制 (体积大 / 有授权条款, 内部渠道分发)
+/tools/
+resources/tools/**/*
+!resources/tools/**/.gitkeep
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
